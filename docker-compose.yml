@@ -1,0 +1,29 @@
+# SQL Server 2022 for local development (Phase 1).
+# The image is pinned to one cumulative update so the Windows install can match it
+# (same CU or newer) when the database is restored there (DEC-02).
+# On Apple Silicon it runs as linux/amd64 under Rosetta, which Microsoft doesn't support:
+# see documentation/checklists/mac-phase1.md for the smoke test and the OrbStack fallback.
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04
+    platform: linux/amd64
+    container_name: edw-sqlserver
+    hostname: edw-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}"
+      MSSQL_AGENT_ENABLED: "true"
+    ports:
+      - "${EDW_DB_PORT:-1433}:1433"
+    volumes:
+      - edw-sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -Q \"SELECT 1\" -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+volumes:
+  edw-sqldata:
