@@ -1,0 +1,19 @@
+# Secrets
+.env
+
+# Private planning notes (the original brief stays local)
+documentation/private/
+
+# Generated data (the generator recreates it from datasets/generator_config.yaml)
+datasets/landing/
+*.bak
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# OS and editors
+.DS_Store
+.vscode/

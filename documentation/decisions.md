@@ -1,0 +1,69 @@
+# Decisions log
+
+Every major decision: the choice, the alternatives, the reason. Undecided choices are listed once, under **Open decisions**. Other files refer to entries here by ID and don't restate them.
+
+## Open decisions
+
+None. D1–D3 were settled at the Phase 0 gate on 2026-12-10 and are now DEC-20 to DEC-22. Phase 0 was approved the same day.
+
+## Settled at handover (2026-12-10)
+
+| Row | Decision |
+|---|---|
+| H1 | Pace: 10–12 hrs/week. |
+| H3 | Build location: Claude Code on the Mac. **Replaced by DEC-21.** |
+| H4 | Repo public; Claude may push to `main`. Phase gates still apply. |
+| H5 | SSIS replaces the Python assessment loader on Windows → DEC-05 |
+| H6 | Restart in `etl` tables with a Python runner → DEC-06 |
+| H7 | README describes a generic K-12 district → A-07 |
+| H8 | Windows build machine: Intel/AMD, Windows 11, admin rights |
+| H9 | Project name: EDW → A-10 |
+| H10 | SQL Server 2022, pinned to one CU → DEC-02 |
+
+## Design decisions (Phase 0, approved 2026-12-10)
+
+**DEC-01 · Five schemas: `raw`, `stg`, `dw`, `etl`, `dq`.** Alternatives: three layers with logging in `dw`. Reason: run control and data quality are separate concerns with their own consumers (the runbook and the Power BI data-quality page).
+
+**DEC-02 · SQL Server 2022, container image pinned to one CU tag.** Alternatives: `2022-latest`; SQL Server 2025. Reason: a pinned tag makes the Windows install matchable (same CU or newer). 2025 has reported crashes under Rosetta on macOS 26. Fallback if 2022 fails on the Mac: OrbStack.
+
+**DEC-03 · Students as daily deltas; schools, teachers and courses as full snapshots.** Alternatives: daily full student snapshots. Reason: deltas are how student systems usually export, and snapshots of 5,000 students every day would double the volume under Rosetta.
+
+**DEC-04 · As-of time travel.** Files carry a drop date and the API serves only records modified up to its `as_of`. Alternatives: generate separate datasets per batch. Reason: one generated year can be replayed as any sequence of batches, which the Phase 7 tests rely on.
+
+**DEC-05 · On Windows, SSIS extracts assessments into `raw.Assessment` with the same contract as the Python loader.** Alternatives: SSIS does `raw` → `stg`; SSIS goes straight to `stg`. Reason: one downstream path, so reconciliation and DQ stay identical on both machines.
+
+**DEC-06 · Restart state lives in `etl.BatchRun` and `etl.StepRun`; the Python runner uses it on the Mac and the SSIS master package uses the same tables on Windows.** Alternatives: a shell script with SQL-only restart; SSIS as the only orchestrator. Reason: one restart design, provable on the Mac before SSIS exists.
+
+**DEC-07 · `stg.Student` and `stg.School` keep every version (natural ID + EffectiveDate); SCD2 builds `ValidTo` with `LEAD()`.** Alternatives: keep only the latest row in `stg`. Reason: a batch spanning several drops would otherwise lose intermediate versions.
+
+**DEC-08 · Data-quality rules are written set-based in each `stg` proc and listed in `dq.Rule`.** Alternatives: a generic rule engine running SQL stored in a table. Reason: dynamic SQL adds injection and debugging risk for no gain at this size.
+
+**DEC-09 · `raw` columns are all `nvarchar`.** Alternatives: typed `raw`. Reason: typing errors become quarantined rows with a reason, instead of failed loads.
+
+**DEC-10 · Facts keep the natural ID in their primary key.** Alternatives: surrogate keys only. Reason: unresolved rows (`-1`) must stay unique and findable for re-keying.
+
+**DEC-11 · pytest plus SQL assertion scripts; no tSQLt.** Alternatives: tSQLt. Reason: one test runner for Python and SQL; tSQLt would add a framework install to both machines.
+
+**DEC-12 · Rowstore indexes only.** Alternatives: a nonclustered columnstore on `FactAttendance`. Reason: under a million rows, the covering index answers the dashboard query; columnstore can be added later if it's needed.
+
+**DEC-13 · Courses carry `SchoolID` and `TeacherID`.** Alternatives: no teacher link. Reason: without it, `DimTeacher` joins to no fact.
+
+**DEC-14 · Every descriptive attribute in the SCD2 dimensions is Type 2.** Alternatives: mixed Type 1 and Type 2 attributes. Reason: simpler to load, test and explain; a name correction creates a version, which is acceptable here.
+
+**DEC-15 · The API watermark is on `ModifiedAt` and moves in the same transaction as the raw rows.** Alternatives: a watermark on attendance date. Reason: late and corrected records are found by when they changed.
+
+**DEC-16 · A file re-dropped under the same name with new content is loaded again as a correction.** Alternatives: reject it. Reason: real feeds re-send corrected files; the manifest keeps both versions.
+
+**DEC-17 · A failed reconciliation fails the batch.** Alternatives: log a warning only. Reason: counts that don't add up mean rows were lost or doubled, and the next batch shouldn't build on that.
+
+**DEC-18 · Malformed CSV lines are quarantined by the loader, before `raw`, on both machines.** Alternatives: load them into `raw` and fail later. Reason: a line with the wrong field count can't be split into columns, and this gives the SSIS Conditional Split real rows to route.
+
+**DEC-19 · The pipeline uses a least-privilege login `edw_etl`; `sa` is used only for setup.** Alternatives: run everything as `sa`. Reason: standard practice, and an easy interview question.
+
+## Settled at the Phase 0 gate (2026-12-10)
+
+**DEC-20 · A fact whose student, course or school hasn't arrived loads with key `-1`, gets re-keyed later, and is reported as an orphan after 10 school days.** Alternatives: park the row and retry; `-1` forever with no fix-up. Reason: matches brief §5.3, never hides or drops a row, makes late dimensions fixable, and keeps orphans visible. Decided by structured analysis at the owner's request.
+
+**DEC-21 · Phases 1–7 are built and tested in the cloud workspace, where SQL Server 2022 runs natively.** The workspace needs `mcr.microsoft.com` and `packages.microsoft.com` reachable. The Mac is proven by two checks the owner runs: the Rosetta smoke test in Phase 1 and `make rebuild` in Phase 7. Alternatives: Claude Code on the Mac (handover H3); Claude writes and the owner runs. Reason: real run results without a round trip for every command. Chosen by the owner.
+
+**DEC-22 · Claude creates the public repo `Kartz82/enterprise-education-data-warehouse` in the owner's browser, then attaches it to the build workspace with push access.** Alternatives: the owner creates it; the owner pushes from the Mac. Chosen by the owner.
