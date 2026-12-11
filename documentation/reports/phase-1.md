@@ -28,10 +28,22 @@ The four integration tests: `test_db_connect` (connects as `edw_etl`), `test_sch
 `test_etl_login_cannot_change_schema` (`CREATE TABLE` refused for `edw_etl`, DEC-19) and `test_agent_running`
 (Agent sessions found: `SQLAgent - Contained AG`, `SQLAgent - Email Logger`, `SQLAgent - Generic Refresher`).
 
-## Still open for Phase 1
+## Mac check under Rosetta (A-04), 2026-12-11
 
-The smoke test above ran natively, so it only proves the test itself works. The Rosetta check (A-04) is the owner's
-run on the Mac: `documentation/checklists/mac-phase1.md`. Phase 1 is done when that passes.
+The smoke test above ran natively, so it only proved the test itself works. The Rosetta check was run on the owner's
+MacBook Air (Apple Silicon), Docker Desktop 29.10.1, using `documentation/checklists/mac-phase1.md` at commit `a0ea230`.
+Rosetta was confirmed from inside an amd64 container (`/run/rosetta/rosetta` handler enabled).
+
+| Command | Expected | Actual |
+|---|---|---|
+| `make up` | Container healthy | `Container edw-sqlserver  Healthy` (image `2022-CU28-GDR1-ubuntu-22.04`) |
+| `make deploy` | `Deployed 3 scripts` | `Deployed 3 scripts` |
+| `make smoke` | 1 passed | `test_insert_and_read_back_100k_rows PASSED`, `1 passed, 11 deselected in 0.61s` |
+| `make test-integration` | 4 passed | `4 passed, 8 deselected in 0.21s` |
+
+The container had 0 restarts and no out-of-memory kills during the run. The fallback (OrbStack) isn't needed.
+
+**Phase 1 is done.**
 
 ## What to defend in an interview
 

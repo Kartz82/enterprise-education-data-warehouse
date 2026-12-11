@@ -27,6 +27,9 @@ Run this on the Mac once Phase 1 has passed in the build workspace. It proves th
 
 ## 2. The test
 
+In every new terminal, first run `source .venv/bin/activate` (the Makefile calls plain `python3`), and make sure
+`/Applications/Docker.app/Contents/Resources/bin` is on your `PATH` so `docker compose` is found.
+
 ```bash
 make up                 # expect: Container edw-sqlserver  Healthy
 make deploy             # expect: "Deployed 3 scripts" (the count grows in later phases)
