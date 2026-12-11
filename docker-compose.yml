@@ -5,7 +5,8 @@
 # see documentation/checklists/mac-phase1.md for the smoke test and the OrbStack fallback.
 services:
   sqlserver:
-    image: mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04
+    # CU28 is published only with its security update (GDR1); there is no plain 2022-CU28 tag.
+    image: mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04
     platform: linux/amd64
     container_name: edw-sqlserver
     hostname: edw-sqlserver
