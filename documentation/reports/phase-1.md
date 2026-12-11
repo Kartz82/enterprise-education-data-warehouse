@@ -43,6 +43,10 @@ Rosetta was confirmed from inside an amd64 container (`/run/rosetta/rosetta` han
 
 The container had 0 restarts and no out-of-memory kills during the run. The fallback (OrbStack) isn't needed.
 
+That run used a `.venv` on Python 3.10.9, below the 3.11+ in `00-overview.md` § 2. The `.venv` was rebuilt on
+pyenv's Python 3.12.0 and the suite re-run against the same container: `make deploy` → `Deployed 3 scripts`,
+`make test-unit` → `7 passed`, `make test-integration` → `4 passed`, `make smoke` → `1 passed, 11 deselected in 0.24s`.
+
 **Phase 1 is done.**
 
 ## What to defend in an interview
