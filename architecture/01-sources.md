@@ -43,6 +43,13 @@ Design estimate, not a run result: 5,000 students × 180 days is a 900,000-row u
 - **Natural key:** `StudentID` + `AttendanceDate`. A later `ModifiedAt` for the same key is a correction.
 - **Timing:** a normal record's `ModifiedAt` falls on its own `AttendanceDate`. Only the planted `LATE_ARRIVING_FACT` records are modified later (§ 3).
 - **As-of time travel:** the API only serves records with `ModifiedAt` ≤ the `as_of` it was started with. This simulates time passing for incremental tests (DEC-04).
+- **Built in Phase 3** (`python/mock_api`, `make api AS_OF=<date>`):
+  - `as_of` is fixed at start-up; a date means the end of that day (23:59:59.999). Tests start one app per `as_of`.
+  - Records are served as the store holds them, as text. A blank field is served as `null`.
+  - Two identical records (a planted `DUPLICATE`) keep their store order, so paging returns each one once.
+  - A date filter never matches a record with no `AttendanceDate`. A page past the last one returns no records.
+  - Bad parameters (page < 1, `page_size` outside 1–5,000, an unreadable date) get HTTP 422.
+  - `GET /health` returns the `as_of` and the number of records served.
 
 ### 2.3 Assessments: CSV per test window
 

@@ -14,27 +14,15 @@ import pytest
 import yaml
 
 from generator.generate import (ATTENDANCE_ENDPOINT, ATTENDANCE_STORE, COLUMNS, DEFAULT_CONFIG,
-                                GenerationError, generate)
+                                GenerationError)
 from generator.school_calendar import CalendarError, build_calendar
+from conftest import run_generator
 
 CFG = yaml.safe_load(DEFAULT_CONFIG.read_text())
 PREFIX_TO_FEED = {"students_": "students", "schools_": "schools", "teachers_": "teachers",
                   "courses_": "courses", "assessments_": "assessments", ATTENDANCE_STORE: "attendance"}
 
 
-def _run(root: Path, clean: bool = False, config: Path = DEFAULT_CONFIG):
-    result = generate(config, root / "landing", root / "api", root / "manifest.json", clean=clean)
-    return root, result
-
-
-@pytest.fixture(scope="session")
-def dirty(tmp_path_factory):
-    return _run(tmp_path_factory.mktemp("dirty"))
-
-
-@pytest.fixture(scope="session")
-def clean(tmp_path_factory):
-    return _run(tmp_path_factory.mktemp("clean"), clean=True)
 
 
 def _files(root: Path) -> dict[str, Path]:
@@ -53,7 +41,7 @@ def _lines(path: Path | None) -> list[str]:
 
 def test_seed_determinism(dirty, tmp_path):
     root_a, res_a = dirty
-    root_b, res_b = _run(tmp_path)
+    root_b, res_b = run_generator(tmp_path)
     files_a, files_b = _files(root_a), _files(root_b)
     assert list(files_a) == list(files_b)
     for name in files_a:
@@ -103,7 +91,7 @@ def test_attendance_cap_enforced(tmp_path):
     config = tmp_path / "small.yaml"
     config.write_text(yaml.safe_dump(cfg))
     with pytest.raises(GenerationError, match="cap"):
-        _run(tmp_path, config=config)
+        run_generator(tmp_path, config=config)
     assert not (tmp_path / "manifest.json").exists()
 
 
