@@ -1,0 +1,81 @@
+# Synthetic source generator (Phase 2). This file is the only home of these values (01-sources.md).
+# Same seed + same file = byte-identical source files (DEC-23).
+seed: 20251
+school_year: "2025-26"
+
+calendar:
+  first_day: 2025-08-25
+  last_day: 2026-06-01
+  school_days: 180          # the generator fails if the calendar below doesn't give exactly this many
+  holidays:                 # [from, to], inclusive
+    - [2025-09-01, 2025-09-01]   # Labor Day
+    - [2025-11-27, 2025-11-28]   # Thanksgiving
+    - [2025-12-22, 2026-01-02]   # Winter break
+    - [2026-01-19, 2026-01-19]   # MLK Day
+    - [2026-02-16, 2026-02-16]   # Presidents Day
+    - [2026-03-30, 2026-04-03]   # Spring break
+    - [2026-05-25, 2026-05-25]   # Memorial Day
+  test_windows:             # the file drops on the window's last day
+    Fall:   [2025-09-22, 2025-10-03]
+    Winter: [2026-01-12, 2026-01-23]
+    Spring: [2026-05-04, 2026-05-15]
+
+schools:
+  regions: [North, South, East, West]
+  levels:                   # count of schools and the grades each level serves
+    Elementary: {count: 6, grades: [KG, "01", "02", "03", "04", "05"]}
+    Middle:     {count: 2, grades: ["06", "07", "08"]}
+    High:       {count: 2, grades: ["09", "10", "11", "12"]}
+
+teachers:
+  per_school: 25
+  departments:              # teachers per department at every school; sums to per_school
+    Math: 6
+    ELA: 6
+    Science: 5
+    Social Studies: 3
+    Arts: 2
+    Physical Education: 2
+    Special Education: 1
+
+courses:
+  subjects: [Math, ELA, Science]   # one course per subject per grade per school
+
+students:
+  initial: 5000             # enrolled on the first day
+  new_midyear: 100          # enroll later in the year; arrive in a delta drop
+  change_window_days: [10, 169]   # school-day indexes (0-based) where mid-year events may fall
+
+attendance:
+  status_weights: {Present: 0.92, Absent: 0.05, Tardy: 0.02, Excused: 0.01}
+  max_rows: 1000000         # the generator fails above this (A-06)
+  modified_hours: [7, 16]   # a normal record's ModifiedAt is on its own date, between these hours
+
+assessments:
+  tested_grades:
+    Math: ["03", "04", "05", "06", "07", "08", "09", "10", "11", "12"]
+    ELA:  ["03", "04", "05", "06", "07", "08", "09", "10", "11", "12"]
+    Science: ["05", "08", "10"]
+  score_mean: 72
+  score_sd: 12
+
+# Planted defects (01-sources.md § 3). Rates are fractions of the feed's records.
+# Each defect is planted at least min_per_feed times in every feed it applies to.
+# Defects are sampled independently, so one row can carry several (DEC-24).
+defects:
+  min_per_feed: 1
+  MALFORMED_ROW:      {rate: 0.001, feeds: [students, assessments]}
+  DUPLICATE:          {rate: 0.005, feeds: [students, attendance, assessments]}
+  MISSING_MANDATORY:  {rate: 0.003, feeds: [students, attendance, assessments, schools, teachers, courses]}
+  ORPHAN_ID:          {rate: 0.002, feeds: [students, attendance, assessments]}
+  INVALID_CODE:       {rate: 0.003, feeds: [students, attendance, assessments]}
+  LATE_ARRIVING_FACT: {rate: 0.01, feeds: [attendance], delay_days: [3, 20]}
+  LATE_ARRIVING_DIM:  {count: 20, lag_school_days: [3, 10]}
+
+# Mid-year attribute changes (not defects; proven by the SCD2 test in Phase 6).
+scd2:
+  SCD2_GRADE_CHANGE: {rate: 0.01}
+  SCD2_TRANSFER:     {rate: 0.02}
+  SCD2_WITHDRAWAL:   {rate: 0.01}
+  SCD2_NEW_PRINCIPAL: {count: 2}
+  SCD2_REGION_CHANGE: {count: 1}

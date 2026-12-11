@@ -17,3 +17,7 @@ __pycache__/
 # OS and editors
 .DS_Store
 .vscode/
+
+# Generator output (rebuilt by `make generate`)
+datasets/api/
+datasets/defect_manifest.json

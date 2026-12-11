@@ -93,7 +93,7 @@ How each defect is caught, and what happens to the record, is defined once in `0
   "config_hash": "<sha256 of generator_config.yaml>",
   "generated_at": "<UTC timestamp>",
   "defects": [
-    {"defect_code": "DUPLICATE", "source": "attendance", "record_key": {"StudentID": "S004211", "AttendanceDate": "2025-10-14"}, "file_or_endpoint": "/attendance"}
+    {"defect_code": "INVALID_CODE", "source": "attendance", "record_key": {"StudentID": "S004211", "AttendanceDate": "2025-10-14"}, "file_or_endpoint": "/attendance", "row": 312877, "detail": {"field": "Status", "value": "Q"}}
   ],
   "scd2_changes": [
     {"entity": "student", "id": "S001877", "attribute": "SchoolID", "old": "SCH03", "new": "SCH07", "effective_date": "2026-01-26"}
@@ -102,7 +102,12 @@ How each defect is caught, and what happens to the record, is defined once in `0
 }
 ```
 
-The values in the example only show the shape. The real counts come from running the generator in Phase 2.
+The values in the example only show the shape. The real counts come from running the generator (Phase 2 report).
+
+- `record_key` holds the record's values before any defect changed them.
+- `row` is the line number in the file, with the header as line 1. For attendance it is the line in the API's backing store, `datasets/api/attendance.csv`. Entries with the same `file_or_endpoint` and `row` are one row carrying several codes (DEC-24).
+- `detail` says what was changed, for example `{"field": "Status", "value": "Q"}`.
+- Where each defect is placed (on the row itself, or on an extra corrupted copy) is set by DEC-25.
 
 ## 5. What to defend in an interview
 

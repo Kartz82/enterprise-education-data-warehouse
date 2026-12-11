@@ -3,7 +3,7 @@
 PY ?= python3
 export PYTHONPATH := python
 
-.PHONY: help up down deploy redeploy test test-unit test-integration smoke
+.PHONY: help up down deploy redeploy generate test test-unit test-integration smoke
 
 help:            ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/ —/'
@@ -19,6 +19,9 @@ deploy:          ## Create or update the database, schemas, login, tables and pr
 
 redeploy:        ## Drop EduDW and deploy from scratch
 	$(PY) -m utilities.deploy --drop
+
+generate:        ## Generate the synthetic sources and the defect manifest (Phase 2)
+	$(PY) -m generator.generate
 
 test-unit:       ## Tests that need no database
 	$(PY) -m pytest -m "not integration and not mac"

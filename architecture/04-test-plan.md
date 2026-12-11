@@ -22,6 +22,8 @@ Status: **Phase 0, approved 2026-12-10.**
 | 2 | `test_calendar` | 180 school days, first and last days as in `01-sources.md` |
 | 2 | `test_attendance_cap` | The attendance feed stays under 1,000,000 rows |
 | 2 | `test_manifest_complete` | Every record changed by the generator is in the manifest, and nothing else is |
+| 2 | `test_late_records_match_manifest` | Rows modified after their attendance date, and students whose first drop is after their enroll date, are exactly the manifest's late entries |
+| 2 | `test_scd2_changes_complete` | Every attribute change between consecutive versions is in `scd2_changes`, and nothing else is |
 | 3 | `test_paging_complete` | All pages together return `total_records`, each record once |
 | 3 | `test_filters` | Date filters and `modified_since` / `modified_until` return exactly the matching records |
 | 3 | `test_as_of` | Records modified after `as_of` are never served |
