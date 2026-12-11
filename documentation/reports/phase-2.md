@@ -68,10 +68,18 @@ The new tests:
 - `04-test-plan.md`: two Phase 2 tests added.
 - `requirements.txt`: Faker pinned to `39.1.0`, so the same seed gives the same files on every machine.
 
-## Still open for Phase 2
+## Mac check, 2026-12-11
 
-Run on the Mac: `git pull`, `pip install -r requirements.txt` (for the Faker pin), `make generate`, `make test-unit`.
-Expected: the same row counts as above, and `15 passed`.
+On the owner's Mac (Python 3.12.0, `main` at `4da3ee4`, requirements reinstalled for the Faker pin):
+
+| Command | Expected | Actual |
+|---|---|---|
+| `make generate` | Same counts as the workspace run | `Wrote 149 files`; schools 41, teachers 251, courses 151, students 5,363, attendance 909,042, assessments 26,587; `Manifest: 21336 defect entries, 253 SCD2 changes`; every defect count identical to the table above |
+| `make test-unit` | 15 passed | `15 passed, 5 deselected in 13.40s` |
+
+The counts match across machines. File hashes weren't compared between machines; byte identity is proven within each machine by `test_seed_determinism`.
+
+**Phase 2 is done.**
 
 ## What to defend in an interview
 
