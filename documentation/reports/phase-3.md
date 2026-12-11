@@ -47,9 +47,17 @@ GET /attendance?page_size=6000   → 422
 
 The server was stopped afterwards.
 
-## Still open for Phase 3
+## Mac check, 2026-12-11
 
-Run on the Mac: `git pull`, `pip install -r requirements.txt` (for httpx), then `make test-unit`. Expected: `40 passed`.
+On the owner's Mac (Python 3.12.0, `main` at `716c6a4`, requirements reinstalled for httpx):
+`make test-unit` → `40 passed, 5 deselected, 1 warning in 28.55s`.
+
+The warning comes from the installed Starlette, not from this repo: `StarletteDeprecationWarning: Using httpx with
+starlette.testclient is deprecated; install httpx2 instead`. It didn't appear in the workspace run (FastAPI 0.167.0),
+so the Mac resolved a newer Starlette within the `requirements.txt` ranges. Nothing fails. Left as is for now; open
+item: pin exact versions so every machine installs the same set.
+
+**Phase 3 is done.**
 
 ## What to defend in an interview
 
