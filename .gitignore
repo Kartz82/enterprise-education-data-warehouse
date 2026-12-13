@@ -21,3 +21,4 @@ __pycache__/
 # Generator output (rebuilt by `make generate`)
 datasets/api/
 datasets/defect_manifest.json
+datasets/backup/

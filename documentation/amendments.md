@@ -16,3 +16,4 @@ The original brief is kept private, outside this repository. These amendments ov
 | A-10 | Title | The project is called EDW, not "Project 1". | Handover H9 |
 | A-11 | §10, item 5 | "Caught, quarantined and counted" applies to `MALFORMED_ROW`, `DUPLICATE`, `MISSING_MANDATORY`, `INVALID_CODE` and `ORPHAN_ID` (loaded with `-1` and reported as orphans, DEC-20). `LATE_ARRIVING_FACT` is caught and counted, and loaded because it's valid. `SCD2_*` entries are changes, proven by item 6. | Consistency |
 | A-12 | §5.1, defects | Adds `MALFORMED_ROW` (a CSV line with the wrong field count). | DEC-18 |
+| A-13 | §7, Phase 8 | The schema freeze is enforced by `sql/schema_freeze.json` and a test; a later change needs a new amendment. | DEC-33 |

@@ -1,6 +1,6 @@
 # 00 · Architecture overview
 
-Status: **Phase 0, approved 2026-12-10.** Phases 1–7 are built; each phase's report is in `../documentation/reports/`.
+Status: **Phase 0, approved 2026-12-10.** Phases 1–8 are built; each phase's report is in `../documentation/reports/`.
 
 This folder holds the Phase 0 design. Each fact lives in one file, and the other files point to it:
 

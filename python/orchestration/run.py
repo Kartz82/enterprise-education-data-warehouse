@@ -52,6 +52,12 @@ def call(cur: pyodbc.Cursor, sql: str, *params):
             return first
 
 
+class StepFailed(RuntimeError):
+    def __init__(self, message: str):
+        super().__init__(message)
+        self.message = message
+
+
 class BatchFailed(RuntimeError):
     def __init__(self, batch_id: int, step: str, message: str):
         super().__init__(f"Batch {batch_id} failed at {step}: {message}")
@@ -125,23 +131,32 @@ class Runner:
                     call(cur, "EXEC etl.usp_StartStep @BatchID = ?, @StepName = ?, @Status = 'Skipped';", batch_id, step.StepName)
                     log.info("  %-32s skipped (already succeeded)", step.StepName)
                     continue
-                step_run = call(cur, "DECLARE @s int; EXEC etl.usp_StartStep @BatchID = ?, @StepName = ?, "
-                                     "@StepRunID = @s OUTPUT;", batch_id, step.StepName)[0]
-                started = time.monotonic()
                 try:
-                    result = self._execute(step.StepName, step.StepType, batch_id, as_of)
-                except Exception as exc:  # the attempt and the batch are recorded as failed, then re-raised
-                    msg = f"{type(exc).__name__}: {exc}"[:2000]
-                    cur.execute("EXEC etl.usp_EndStep @StepRunID = ?, @Status = 'Failed', @ErrorMessage = ?;", step_run, msg)
-                    cur.execute("EXEC etl.usp_EndBatch @BatchID = ?, @Status = 'Failed', @ErrorMessage = ?;", batch_id, msg)
-                    log.error("  %-32s FAILED: %s", step.StepName, msg)
-                    raise BatchFailed(batch_id, step.StepName, msg) from exc
-                cur.execute("EXEC etl.usp_EndStep @StepRunID = ?, @Status = 'Succeeded', @RowsIn = ?, @RowsOut = ?, "
-                            "@RowsRejected = ?;", step_run, result.rows_in, result.rows_out, result.rejected)
-                log.info("  %-32s ok  in=%s out=%s rejected=%s  %.1fs", step.StepName, result.rows_in,
-                         result.rows_out, result.rejected, time.monotonic() - started)
+                    self.run_step(cur, batch_id, step.StepName, step.StepType, as_of)
+                except StepFailed as exc:  # the attempt is recorded as failed; the batch fails with it
+                    cur.execute("EXEC etl.usp_EndBatch @BatchID = ?, @Status = 'Failed', @ErrorMessage = ?;", batch_id, exc.message)
+                    raise BatchFailed(batch_id, step.StepName, exc.message) from exc.__cause__
             cur.execute("EXEC etl.usp_EndBatch @BatchID = ?, @Status = 'Succeeded';", batch_id)
         log.info("Batch %d succeeded", batch_id)
+
+    def run_step(self, cur: pyodbc.Cursor, batch_id: int, name: str, step_type: str, as_of: date) -> StepResult:
+        """One attempt of one step, recorded in etl.StepRun. Used by the batch loop and by `orchestration.step`
+        (the command the SSIS master package calls for the Python steps)."""
+        step_run = call(cur, "DECLARE @s int; EXEC etl.usp_StartStep @BatchID = ?, @StepName = ?, "
+                             "@StepRunID = @s OUTPUT;", batch_id, name)[0]
+        started = time.monotonic()
+        try:
+            result = self._execute(name, step_type, batch_id, as_of)
+        except Exception as exc:
+            msg = f"{type(exc).__name__}: {exc}"[:2000]
+            cur.execute("EXEC etl.usp_EndStep @StepRunID = ?, @Status = 'Failed', @ErrorMessage = ?;", step_run, msg)
+            log.error("  %-32s FAILED: %s", name, msg)
+            raise StepFailed(msg) from exc
+        cur.execute("EXEC etl.usp_EndStep @StepRunID = ?, @Status = 'Succeeded', @RowsIn = ?, @RowsOut = ?, "
+                    "@RowsRejected = ?;", step_run, result.rows_in, result.rows_out, result.rejected)
+        log.info("  %-32s ok  in=%s out=%s rejected=%s  %.1fs", name, result.rows_in,
+                 result.rows_out, result.rejected, time.monotonic() - started)
+        return result
 
     def _execute(self, name: str, step_type: str, batch_id: int, as_of: date) -> StepResult:
         if step_type == "SSIS":

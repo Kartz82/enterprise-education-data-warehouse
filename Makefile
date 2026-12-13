@@ -3,7 +3,7 @@ PY ?= python3
 AS_OF ?= 2026-06-01
 export PYTHONPATH := python
 
-.PHONY: help up down deploy redeploy generate api rebuild full incremental resume rerun test test-unit test-integration smoke
+.PHONY: help up down deploy redeploy generate api rebuild full incremental resume rerun backup freeze-check test test-unit test-integration smoke
 
 help:            ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/ —/'
@@ -40,6 +40,12 @@ resume:          ## Continue the latest failed batch from its failed step
 
 rerun:           ## Reprocess a finished batch from raw: make rerun BATCH=3
 	$(PY) -m orchestration.run rerun --batch-id $(BATCH)
+
+backup:          ## Phase 8: datasets/backup/EduDW.bak + EduDW.bak.json (the proof the Windows restore is checked against)
+	$(PY) -m utilities.backup create
+
+freeze-check:    ## Phase 8: compare the deployed schema with sql/schema_freeze.json
+	$(PY) -m utilities.schema
 
 test-unit:       ## Tests that need no database
 	$(PY) -m pytest -m "not integration and not mac"

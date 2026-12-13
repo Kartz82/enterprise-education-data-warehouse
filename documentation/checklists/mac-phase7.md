@@ -21,12 +21,12 @@ Rebuild succeeded in … s (batch 1)
 
 In the workspace it takes about 105 s; under Rosetta, expect it to be slower. `make rebuild` drops and recreates `EduDW`: it's the "start over" command (DEC-26).
 
-Optional, the full test suite (about 6 minutes in the workspace; it creates its own `EduDW_IT_*` databases and leaves `EduDW` alone):
+Optional, the full test suite (about 7 minutes in the workspace; it creates its own `EduDW_IT_*` databases and leaves `EduDW` alone):
 
 ```bash
 make test
 ```
 
-Expected: `40 passed` and `23 passed, 1 deselected`.
+Expected: `40 passed` and `26 passed, 1 deselected` (about 7 minutes).
 
 Send back the last ten lines of `make rebuild` (and the two `passed` lines if you ran `make test`).
