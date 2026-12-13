@@ -1,14 +1,7 @@
 """Shared fixtures. The full generator runs at most once per pytest session per mode."""
-from pathlib import Path
-
 import pytest
 
-from generator.generate import DEFAULT_CONFIG, generate
-
-
-def run_generator(root: Path, clean: bool = False, config: Path = DEFAULT_CONFIG):
-    result = generate(config, root / "landing", root / "api", root / "manifest.json", clean=clean)
-    return root, result
+from gen_helpers import run_generator
 
 
 @pytest.fixture(scope="session")

@@ -54,6 +54,8 @@ Run-control procs, called by both runners around every step: `etl.usp_StartBatch
 
 Result: running the same batch twice leaves `dw` unchanged. The test plan proves this with table checksums.
 
+Built in Phase 7 (`python/orchestration/run.py`): a `full` batch is the first load of an empty warehouse (DEC-26); a rerun re-evaluates the data-quality rules against the warehouse as it is now (DEC-32). `make rebuild` redeploys, generates, serves the API in-process and runs a full batch, then prints the reconciliation and the quarantine compared with the defect manifest.
+
 ## 4. Incremental loads
 
 **CSV files: file manifest**

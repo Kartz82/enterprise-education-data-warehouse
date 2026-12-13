@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 
 from utilities.config import REPO_ROOT, Settings, load_settings
+from utilities.dimdate import seed_dim_date
 from utilities.db import connect
 from utilities.logging_setup import setup_logging
 
@@ -68,6 +69,8 @@ def deploy(settings: Settings, drop: bool = False) -> int:
                 while cur.nextset():  # drain every result set so errors in later statements surface
                     pass
             count += 1
+        cur.execute(f"USE [{settings.db_name}];")
+        log.info("Filled dw.DimDate with %d dates", seed_dim_date(cur))
     log.info("Deployed %d scripts", count)
     return count
 

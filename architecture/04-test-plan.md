@@ -8,6 +8,7 @@ Status: **Phase 0, approved 2026-12-10.**
 - **SQL assertion scripts** live in `tests/sql/`. Each one is a query that returns **zero rows when the check passes**, and the failing rows when it doesn't. pytest runs each script and fails on any row.
 - **Fault injection:** in test runs only, the runner reads `EDW_FAIL_AT_STEP=<StepName>` and raises inside that step after it has written part of its data and before it commits. This is how "kill mid-run" is simulated, the same way every time.
 - **Warehouse checksum:** a SQL script computes one SHA-256 per `dw` table over its rows ordered by natural key. It leaves out surrogate key values and batch columns, and uses the natural IDs behind each key instead, because surrogate numbers can differ between two correct loads.
+- **Databases:** each integration scenario deploys its own database (`EduDW_IT_<name>`) on the running server, so tests never share state. Scenarios that need the real year use it as generated; the restart scenarios (`test_resume_after_failure`, `test_failed_batch_blocks_new`, `test_late_fact`, `test_late_dimension`, and the Phase 4 watermark and re-extract tests) use the same generator at 120 students, so each needs seconds, not minutes.
 - **Reports:** every phase ends with a short report: the command run, the expected result and the actual output. Only real output goes in it.
 
 ## 2. Tests by phase

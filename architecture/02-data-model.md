@@ -156,7 +156,20 @@ No columnstore index at this scale (DEC-12).
 
 The rule list and what each severity does live in `03-etl.md` § 5. `Disposition` is `Rejected` for Reject rules. Referential rules use `LoadedAsUnknown`, `Resolved` and `Orphan` (DEC-20).
 
-## 6. What to defend in an interview
+## 6. Added while building (Phases 4–7)
+
+| Object | Change | Why |
+|---|---|---|
+| `raw.*` | A blank CSV field is stored as `NULL` | Same as the API, which serves blanks as `null` |
+| `etl.Watermark` | `PreviousValue datetime2(3)` | DEC-27 |
+| `etl.RowCountReconciliation` | `ExpectedDwRows int` | DEC-30 |
+| `dq.Rule` | `Precedence int`: the rule order of `03-etl.md` § 5 | DEC-24 |
+| `dq.Quarantine` | `RecordDate date`: the record's own date | DEC-29 |
+| `stg.vSchoolVersion`, `stg.vStudentVersion` | Views: the SCD2 version chain from every stg version | One definition for the loads and the reconciliation (DEC-30) |
+| `dw.DimDate` | Filled by the deploy script from `datasets/generator_config.yaml` (holidays carry their names there) | The calendar's only home |
+| `dw.DimStudent` | The first version's `ValidFrom` is `EnrollDate` when earlier than its drop | DEC-28 |
+
+## 7. What to defend in an interview
 
 1. **SCD2 with several changes in one batch.** `stg` keeps every version, and the load builds `ValidTo` with `LEAD(ValidFrom)` in one set-based statement. A batch that covers a month of drops still gets every intermediate version, with no cursor.
 2. **Natural ID in the fact key.** It's what makes late-arriving dimensions fixable: the unknown-member row can be found and re-keyed.

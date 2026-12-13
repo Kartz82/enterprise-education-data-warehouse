@@ -16,7 +16,7 @@ import yaml
 from generator.generate import (ATTENDANCE_ENDPOINT, ATTENDANCE_STORE, COLUMNS, DEFAULT_CONFIG,
                                 GenerationError)
 from generator.school_calendar import CalendarError, build_calendar
-from conftest import run_generator
+from gen_helpers import run_generator
 
 CFG = yaml.safe_load(DEFAULT_CONFIG.read_text())
 PREFIX_TO_FEED = {"students_": "students", "schools_": "schools", "teachers_": "teachers",
@@ -61,7 +61,7 @@ def test_calendar():
     assert (cal.first_day, cal.last_day) == (date(2025, 8, 25), date(2026, 6, 1))
     assert cal.first_day.weekday() == 0 and cal.last_day.weekday() == 0
     holidays = set()
-    for a, b in CFG["calendar"]["holidays"]:
+    for a, b, *_ in CFG["calendar"]["holidays"]:
         holidays.update(a + timedelta(n) for n in range((b - a).days + 1))
     assert all(d.weekday() < 5 and d not in holidays for d in cal.days)
     assert list(cal.days) == sorted(set(cal.days))

@@ -30,7 +30,7 @@ class SchoolCalendar:
 def build_calendar(cfg: dict) -> SchoolCalendar:
     first, last = cfg["first_day"], cfg["last_day"]
     holidays: set[date] = set()
-    for start, end in cfg["holidays"]:
+    for start, end, *_ in cfg["holidays"]:  # [from, to, name]
         d = start
         while d <= end:
             holidays.add(d)

@@ -8,6 +8,10 @@ import pyodbc
 
 from utilities.config import Settings
 
+# Pooling off: a pooled connection can come back with the previous user's autocommit-off session state
+# (implicit transactions on), so a later proc's COMMIT would only lower @@TRANCOUNT and never commit.
+pyodbc.pooling = False
+
 Role = Literal["etl", "sa"]
 DRIVER = "ODBC Driver 18 for SQL Server"
 

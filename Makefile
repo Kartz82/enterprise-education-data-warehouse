@@ -1,10 +1,9 @@
 # Thin wrappers over docker compose and the Python CLIs (A-08).
-# `make rebuild` (Definition of done #1) is completed in Phase 7, once every step exists.
 PY ?= python3
 AS_OF ?= 2026-06-01
 export PYTHONPATH := python
 
-.PHONY: help up down deploy redeploy generate api test test-unit test-integration smoke
+.PHONY: help up down deploy redeploy generate api rebuild full incremental resume rerun test test-unit test-integration smoke
 
 help:            ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/ —/'
@@ -26,6 +25,21 @@ generate:        ## Generate the synthetic sources and the defect manifest (Phas
 
 api:             ## Serve the attendance API (Phase 3): make api AS_OF=2026-06-01
 	$(PY) -m mock_api.serve --as-of $(AS_OF)
+
+rebuild: up      ## Definition of done #1: redeploy, generate, full batch as of AS_OF, print the proof
+	$(PY) -m orchestration.rebuild --as-of $(AS_OF)
+
+full:            ## Full batch into an empty warehouse (needs `make api` running): make full AS_OF=2025-10-31
+	$(PY) -m orchestration.run full --as-of $(AS_OF)
+
+incremental:     ## Incremental batch (needs `make api AS_OF=...` running)
+	$(PY) -m orchestration.run incremental --as-of $(AS_OF)
+
+resume:          ## Continue the latest failed batch from its failed step
+	$(PY) -m orchestration.run resume
+
+rerun:           ## Reprocess a finished batch from raw: make rerun BATCH=3
+	$(PY) -m orchestration.run rerun --batch-id $(BATCH)
 
 test-unit:       ## Tests that need no database
 	$(PY) -m pytest -m "not integration and not mac"

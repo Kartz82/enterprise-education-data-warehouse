@@ -75,3 +75,21 @@ None. D1–D3 were settled at the Phase 0 gate on 2026-12-10 and are now DEC-20 
 **DEC-24 · Defects are sampled independently, so one row can carry several.** Each manifest entry has a `row`, and entries on the same row are one row with several codes. The pipeline judges such a row by the rule order in `03-etl.md` § 5: a row is quarantined once, under the first rule it fails, and the Phase 5 tests compare on that basis. Two defects on one row never change the same field. Alternatives: at most one defect per row. Reason: closer to real feeds. Chosen by the owner.
 
 **DEC-25 · On dimension feeds (students, schools, teachers, courses), `MISSING_MANDATORY`, `INVALID_CODE` and `MALFORMED_ROW` go on an extra corrupted copy of an existing row, placed right after it. On facts (attendance, assessments) they change the row in place. `ORPHAN_ID` changes a student row in place, and only for students with a single version.** Alternatives: corrupt the real row everywhere. Reason: a rejected student, teacher or course row would remove that member, and every fact pointing to it would become an orphan the manifest doesn't list, so Phase 5 couldn't match the quarantine to the manifest. A re-sent bad copy is also a realistic feed error.
+
+## Settled in Phases 4–7 (2026-12-12)
+
+Decided by Claude while building, at the owner's request to continue without stopping (ART v2): each one was the call a data engineer would make, and is recorded here so it can be reviewed.
+
+**DEC-26 · A `full` batch is the first load of an empty warehouse; it refuses if any batch exists. Starting over is `make rebuild`.** An `incremental` batch needs an earlier batch and an `AsOfDate` no earlier than the latest one. Alternatives: `full` reloads everything into a populated warehouse. Reason: a full reload on top of existing data would collide with the file manifest's proof that a file is loaded once, and "start over" is already one command.
+
+**DEC-27 · The watermark moves to the window's end (`AsOfDate 23:59:59.999`), and `etl.Watermark.PreviousValue` keeps the value before this batch moved it.** A repeated extract inside the same batch asks for the same window again. Alternatives: the highest `ModifiedAt` received; no previous value. Reason: back-to-back windows meet exactly, and an extract retried after a crash can't skip or double a window.
+
+**DEC-28 · A student's first SCD2 version starts on `EnrollDate` when that's earlier than the drop that carried it.** Later versions start on their drop date. Alternatives: every version starts on its drop date. Reason: a late-arriving student's earlier attendance then finds its version. In one load it resolves at once; across batches it loads with `-1` and is re-keyed (DEC-20).
+
+**DEC-29 · The orphan grace period is counted in school days from the record's own date (`dq.Quarantine.RecordDate`: attendance date, test date or extract date) to the batch's `AsOfDate`.** Alternatives: count from when the row was loaded. Reason: it depends only on the data, so a full load and a sequence of incremental loads report the same orphans.
+
+**DEC-30 · Reconciliation checks content from stg to dw, not "rows written".** SCD2 dimensions: the dw versions equal the stg version chain (`stg.vSchoolVersion`, `stg.vStudentVersion`, shared with the loads) with no extra versions. Type 1: dw rows carry the batch's `RowHash`. Facts: fact rows equal the batch's stg rows. `etl.RowCountReconciliation` gets an `ExpectedDwRows` column. Alternatives: compare rows inserted or updated. Reason: a rerun writes nothing yet must still pass, and a write count can't tell a no-op from a loss.
+
+**DEC-31 · ODBC connection pooling is off.** Alternatives: keep pooling and reset sessions. Reason: a pooled connection came back with the previous user's implicit-transaction state, so a proc's `COMMIT` only lowered `@@TRANCOUNT` and its writes stayed open, which blocked readers. Opening a connection costs milliseconds here.
+
+**DEC-32 · Rerunning a batch re-evaluates its data-quality rules against the warehouse as it is now.** A row that was unknown when the batch first ran, and whose member has since arrived, is no longer copied to quarantine on rerun. Alternatives: freeze the original quarantine. Reason: `raw` is the replay layer and the warehouse result is what must not change; the warehouse checksums prove it doesn't.

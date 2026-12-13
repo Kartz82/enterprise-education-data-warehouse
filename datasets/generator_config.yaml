@@ -7,14 +7,14 @@ calendar:
   first_day: 2025-08-25
   last_day: 2026-06-01
   school_days: 180          # the generator fails if the calendar below doesn't give exactly this many
-  holidays:                 # [from, to], inclusive
-    - [2025-09-01, 2025-09-01]   # Labor Day
-    - [2025-11-27, 2025-11-28]   # Thanksgiving
-    - [2025-12-22, 2026-01-02]   # Winter break
-    - [2026-01-19, 2026-01-19]   # MLK Day
-    - [2026-02-16, 2026-02-16]   # Presidents Day
-    - [2026-03-30, 2026-04-03]   # Spring break
-    - [2026-05-25, 2026-05-25]   # Memorial Day
+  holidays:                 # [from, to, name], dates inclusive
+    - [2025-09-01, 2025-09-01, Labor Day]
+    - [2025-11-27, 2025-11-28, Thanksgiving]
+    - [2025-12-22, 2026-01-02, Winter Break]
+    - [2026-01-19, 2026-01-19, MLK Day]
+    - [2026-02-16, 2026-02-16, Presidents Day]
+    - [2026-03-30, 2026-04-03, Spring Break]
+    - [2026-05-25, 2026-05-25, Memorial Day]
   test_windows:             # the file drops on the window's last day
     Fall:   [2025-09-22, 2025-10-03]
     Winter: [2026-01-12, 2026-01-23]
