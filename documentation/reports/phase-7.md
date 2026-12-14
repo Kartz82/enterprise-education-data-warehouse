@@ -38,9 +38,23 @@ Rebuild succeeded in 105 s (batch 1)
 Whole suite: `40 passed` (unit) and `23 passed, 1 deselected in 360.39s` (integration).
 **Checking a test:** with `resume` rerunning every step instead of skipping finished ones, `test_resume_after_failure` failed (`1 failed`); restored, it passes.
 
-## Still open for Phase 7
+## Mac check, 2026-12-13 (Definition of done #1)
 
-Definition of done #1 is proved by the owner running `make rebuild` on the Mac (DEC-21). Phase 7 is done when that run ends with `Rebuild succeeded`.
+On the owner's Mac (Apple Silicon, Docker Desktop under Rosetta, Python 3.12.0, `main` at `7c0537e`):
+
+| Command | Expected | Actual |
+|---|---|---|
+| `make rebuild` | `Rebuild succeeded` | `Rebuild succeeded in 84 s (batch 1)` |
+| | 0 mismatches | `Defect manifest: 12189 planted rows expected in quarantine, 12189 found, 0 mismatches` |
+| | Six reconciliation passes | `Reconciliation: Assessment Pass, Attendance Pass, Course Pass, School Pass, Student Pass, Teacher Pass` |
+| `make test` (unit) | 40 passed | `40 passed, 27 deselected, 1 warning in 27.31s` |
+| `make test` (integration) | 26 passed | `26 passed, 41 deselected, 1 warning in 318.62s (0:05:18)` |
+
+The warning is the Starlette `httpx` deprecation notice recorded in the Phase 3 report.
+
+**Across machines:** the Mac's `EduDW.bak.json` and the workspace's agree on all 8 warehouse checksums, all 30 table row counts, the schema fingerprint and the batch. The two builds are the same warehouse.
+
+**Phase 7 is done.**
 
 ## What to defend in an interview
 

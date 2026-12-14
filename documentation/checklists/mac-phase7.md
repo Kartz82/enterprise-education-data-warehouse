@@ -27,6 +27,6 @@ Optional, the full test suite (about 7 minutes in the workspace; it creates its 
 make test
 ```
 
-Expected: `40 passed` and `26 passed, 1 deselected` (about 7 minutes).
+Expected: `40 passed, 27 deselected` (unit) and `26 passed, 41 deselected` (integration; the 40 unit tests and the Mac smoke test are deselected there), about 7 minutes.
 
 Send back the last ten lines of `make rebuild` (and the two `passed` lines if you ran `make test`).

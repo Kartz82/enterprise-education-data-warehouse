@@ -39,11 +39,16 @@ The Windows install needs SQL Server 2022 at build 16.0.4335.5 or newer: CU28 (K
 | `test_backup_restore_roundtrip` | PASSED: a backup restored under another name has the same row counts, checksums, schema and batches |
 | `test_step_command_matches_runner` | PASSED: a batch driven one step at a time, as SSIS will, gives the same warehouse checksums as the Python runner |
 
+## The backup for Windows (Mac, 2026-12-13)
+
+`make backup` → `Wrote datasets/backup/EduDW.bak (76,857,344 bytes, sha256 e8f609c33d91668c…) from SQL Server 16.0.4335.5 CU28`.
+Full SHA-256: `e8f609c33d91668c1c2d67987918fd989e97aac72ed59832349370145e157611`. This is the file the Windows restore uses; its proof file
+matches the workspace build on every warehouse checksum and row count (Phase 7 report).
+
 ## Gate: what the owner decides
 
-1. Run `documentation/checklists/mac-phase7.md` on the Mac (`make rebuild`), which closes Phase 7 and Definition of done #1.
-2. On the Mac, `make backup`, and upload `EduDW.bak` and `EduDW.bak.json` to Drive (`windows-phase9.md`, "Before session 1").
-3. Approve this gate and book the Windows sessions.
+1. Upload `EduDW.bak` and `EduDW.bak.json` from the Mac to the Drive folder `EDW` (`windows-phase9.md`, "Before session 1").
+2. Approve this gate and book the Windows sessions.
 
 ## What to defend in an interview
 
